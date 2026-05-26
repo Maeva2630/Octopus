@@ -1,0 +1,4 @@
+- name: Redémarrer Redis
+  ansible.builtin.systemd:
+    name: redis-server
+    state: restarted
