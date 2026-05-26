@@ -1,0 +1,23 @@
+[Unit]
+Description=Result Voting Dashboard Application
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/result
+
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+Environment=PORT=80
+Environment=POSTGRES_HOST={{ hostvars[groups['postgresql'][0]].ansible_host | default('10.0.2.2') }}
+Environment=POSTGRES_PORT=5432
+Environment=POSTGRES_DB=paul
+Environment=POSTGRES_USER=paul
+Environment=POSTGRES_PASSWORD={{ vault_db_password }}
+ExecStart=/usr/bin/node server.js
+Restart=always
+User=www-data
+
+[Install]
+WantedBy=multi-user.target

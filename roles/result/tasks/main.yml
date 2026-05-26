@@ -1,0 +1,42 @@
+- name: Install Node.js and npm
+  ansible.builtin.apt:
+    name:
+      - nodejs
+      - npm
+    state: present
+    update_cache: yes
+
+- name: Ensure target web root directory exists
+  ansible.builtin.file:
+    path: /var/www
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Extract result.tar archive from root to the web root
+  ansible.builtin.unarchive:
+    src: "{{ playbook_dir }}/result.tar"
+    dest: /var/www/
+    owner: www-data
+    group: www-data
+
+- name: Install Node.js packages via npm module
+  community.general.npm:
+    path: /var/www/result
+    state: present
+
+- name: Copy the Systemd service unit file via template
+  ansible.builtin.template:
+    src: result.service.j2
+    dest: /etc/systemd/system/result.service
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Ensure result service is started and enabled at boot
+  ansible.builtin.systemd:
+    name: result
+    state: started
+    enabled: yes
+    daemon_reload: yes
