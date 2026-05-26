@@ -1,0 +1,61 @@
+- name: Installer les dépendances nécessaires
+  ansible.builtin.apt:
+    name:
+      - acl
+      - python3-psycopg2
+      - postgresql-16
+      - postgresql-contrib-16
+    state: present
+    update_cache: yes
+
+- name: Configurer PostgreSQL pour écouter sur toutes les interfaces
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/16/main/postgresql.conf
+    regexp: "^#?listen_addresses ="
+    line: "listen_addresses = '*'"
+  notify: Restart PostgreSQL
+
+- name: Copier la configuration pg_hba.conf autorisant le réseau local
+  ansible.builtin.copy:
+    src: pg_hba.conf
+    dest: /etc/postgresql/16/main/pg_hba.conf
+    owner: postgres
+    group: postgres
+    mode: '0640'
+  notify: Restart PostgreSQL
+
+- name: S'assurer que PostgreSQL est démarré
+  ansible.builtin.systemd:
+    name: postgresql
+    state: started
+    enabled: yes
+
+- name: Copier le schéma SQL sur la VM
+  ansible.builtin.copy:
+    src: schema.sql
+    dest: /tmp/schema.sql
+    owner: postgres
+    group: postgres
+    mode: '0644'
+
+- name: Créer l'utilisateur 'paul' (accès application)
+  community.postgresql.postgresql_user:
+    name: paul
+    password: "{{ vault_db_password }}"
+  become: yes
+  become_user: postgres
+
+- name: Créer la base de données 'paul'
+  community.postgresql.postgresql_db:
+    name: paul
+    owner: paul
+  become: yes
+  become_user: postgres
+
+- name: Injecter le schéma SQL
+  community.postgresql.postgresql_db:
+    name: paul
+    state: restore
+    target: /tmp/schema.sql
+  become: yes
+  become_user: postgres
