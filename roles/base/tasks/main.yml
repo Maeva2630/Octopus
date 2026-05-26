@@ -1,0 +1,28 @@
+- name: Install useful packages
+  ansible.builtin.apt:
+    name:
+      - curl
+      - vim
+      - htop
+      - git
+      - tar
+      - ufw
+    state: present
+    update_cache: yes
+
+- name: Configure sudoers for user teddy
+  ansible.builtin.copy:
+    content: "teddy ALL=(ALL) NOPASSWD:ALL"
+    dest: /etc/sudoers.d/teddy
+    mode: '0440'
+    validate: /usr/sbin/visudo -cf %s
+
+- name: Configure hostname
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Configure /etc/hosts file to ensure proper hostname resolution
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1'
+    line: "127.0.1.1 {{ inventory_hostname }}"  
