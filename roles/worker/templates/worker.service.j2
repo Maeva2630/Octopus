@@ -1,0 +1,19 @@
+[Unit]
+Description=Worker Voting Broker Application
+After=network.target
+
+[Service]
+WorkingDirectory=/var/worker/worker/
+Environment=REDIS_HOST={{ hostvars[groups['redis'][0]].ansible_host | default('10.0.2.2') }}
+Environment=POSTGRES_HOST={{ hostvars[groups['postgresql'][0]].ansible_host | default('10.0.2.2') }}
+Environment=POSTGRES_PORT=5432
+Environment=POSTGRES_DB=paul
+Environment=POSTGRES_USER=paul
+Environment=POSTGRES_PASSWORD={{ vault_db_password }}
+
+ExecStart=/usr/bin/java -Ddb.host={{ hostvars[groups['postgresql'][0]].ansible_host | default('10.0.2.2') }} -Ddb.port=5432 -Ddb.name=paul -jar target/worker-jar-with-dependencies.jar
+Restart=always
+User=root
+
+[Install]
+WantedBy=multi-user.target

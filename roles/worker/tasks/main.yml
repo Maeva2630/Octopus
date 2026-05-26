@@ -1,0 +1,39 @@
+- name: Install Java JDK and Maven compilation tools
+  ansible.builtin.apt:
+    name:
+      - default-jdk
+      - maven
+    state: present
+    update_cache: yes
+
+- name: Ensure target build directory exists
+  ansible.builtin.file:
+    path: /var/worker
+    state: directory
+    mode: '0755'
+
+- name: Extract worker.tar archive from root to the build directory
+  ansible.builtin.unarchive:
+    src: "{{ playbook_dir }}/worker.tar"
+    dest: /var/worker/
+
+- name: Package and compile the Java application via Maven
+  ansible.builtin.command:
+    cmd: mvn clean package
+    chdir: /var/worker/worker
+    creates: /var/worker/worker/target/worker-jar-with-dependencies.jar
+
+- name: Copy the Systemd service unit file via template
+  ansible.builtin.template:
+    src: worker.service.j2
+    dest: /etc/systemd/system/worker.service
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Ensure worker service is started and enabled at boot
+  ansible.builtin.systemd:
+    name: worker
+    state: started
+    enabled: yes
+    daemon_reload: yes
