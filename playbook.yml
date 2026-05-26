@@ -1,0 +1,35 @@
+- name: Configure base system
+  hosts: all
+  become: true
+  roles:
+    - base
+
+- name: Deploy Redis
+  hosts: redis
+  become: true
+  roles:
+    - redis
+
+- name: Deploy PostgreSQL database
+  hosts: postgresql
+  become: true
+  roles:
+    - postgresql
+
+- name: Deploy Poll application
+  hosts: poll
+  become: true
+  roles:
+    - poll
+
+- name: Deploy Worker
+  hosts: worker
+  become: true
+  roles:
+    - worker
+
+- name: Deploy Result application
+  hosts: result
+  become: true
+  roles:
+    - result

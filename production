@@ -1,0 +1,32 @@
+all:
+  vars:
+    ansible_user: teddy
+    ansible_ssh_private_key_file: ~/.ssh/id_rsa  # Ou id_ed25519
+    ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
+    ansible_python_interpreter: /usr/bin/python3
+  children:
+    redis:
+      hosts:
+        redis-1:
+          ansible_host: 127.0.0.1
+          ansible_port: 2221
+    postgresql:
+      hosts:
+        postgresql-1:
+          ansible_host: 127.0.0.1
+          ansible_port: 2222
+    poll:
+      hosts:
+        poll-1:
+          ansible_host: 127.0.0.1
+          ansible_port: 2223
+    worker:
+      hosts:
+        worker-1:
+          ansible_host: 127.0.0.1
+          ansible_port: 2224
+    result:
+      hosts:
+        result-1:
+          ansible_host: 127.0.0.1
+          ansible_port: 2225
