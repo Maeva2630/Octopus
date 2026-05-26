@@ -1,0 +1,20 @@
+[Unit]
+Description=Poll Voting Frontend Application
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/poll
+
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+Environment=REDIS_HOST={{ hostvars[groups['redis'][0]].ansible_host | default('10.0.2.2') }}
+Environment=PYTHONPATH=/var/www/poll
+
+ExecStart=/var/www/poll/venv/bin/gunicorn --workers 4 --bind 0.0.0.0:80 --env REDIS_HOST={{ hostvars[groups['redis'][0]].ansible_host | default('10.0.2.2') }} app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

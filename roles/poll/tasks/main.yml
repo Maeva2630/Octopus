@@ -1,0 +1,34 @@
+- name: S'assurer que le dossier racine existe
+  ansible.builtin.file:
+    path: /var/www/poll
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Extraire l'archive de l'application
+  ansible.builtin.unarchive:
+    src: "{{ playbook_dir }}/poll.tar"
+    dest: /var/www/
+    owner: www-data
+    group: www-data
+
+- name: Installer les dépendances Python
+  ansible.builtin.pip:
+    requirements: /var/www/poll/requirements.txt
+    virtualenv: /var/www/poll/venv
+    virtualenv_command: python3 -m venv
+    state: present
+
+- name: Copier le fichier de service Systemd via template
+  ansible.builtin.template:
+    src: poll.service.j2
+    dest: /etc/systemd/system/poll.service
+  notify: Restart poll service
+
+- name: Activer et démarrer le service poll
+  ansible.builtin.systemd:
+    name: poll
+    state: started
+    enabled: yes
+    daemon_reload: yes
