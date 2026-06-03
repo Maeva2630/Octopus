@@ -1,0 +1,33 @@
+# L'ordre est important : on pose les politiques par défaut et on autorise
+# SSH AVANT d'activer ufw, pour ne jamais se couper l'accès Ansible.
+
+- name: Politique par défaut - bloquer tout le trafic entrant
+  community.general.ufw:
+    direction: incoming
+    policy: deny
+
+- name: Politique par défaut - autoriser tout le trafic sortant
+  community.general.ufw:
+    direction: outgoing
+    policy: allow
+
+- name: Autoriser SSH depuis le réseau interne
+  community.general.ufw:
+    rule: allow
+    port: '22'
+    proto: tcp
+    from_ip: "{{ internal_subnet }}"
+
+- name: Appliquer les règles spécifiques au host
+  community.general.ufw:
+    rule: "{{ item.rule | default('allow') }}"
+    port: "{{ item.port | string }}"
+    proto: "{{ item.proto | default('tcp') }}"
+    from_ip: "{{ item.from | default('any') }}"
+  loop: "{{ ufw_rules }}"
+  loop_control:
+    label: "{{ item.port }} from {{ item.from | default('any') }}"
+
+- name: Activer le pare-feu UFW
+  community.general.ufw:
+    state: enabled

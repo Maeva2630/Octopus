@@ -1,0 +1,7 @@
+# Sous-réseau interne de la flotte (gateway QEMU user-mode = 10.0.2.2).
+# Tout le trafic inter-VM et le SSH forwardé arrivent depuis ce subnet.
+internal_subnet: "10.0.2.0/24"
+
+# Règles ouvertes en plus de SSH. Surchargé par groupe dans group_vars/.
+# Chaque entrée : { port: <num>, proto: <tcp|udp>, from: <cidr|any>, rule: <allow|deny> }
+ufw_rules: []
