@@ -41,7 +41,7 @@
 - name: Créer l'utilisateur 'paul' (accès application)
   community.postgresql.postgresql_user:
     name: paul
-    password: "{{ vault_db_password }}"
+    password: "md5{{ (vault_db_password + 'paul') | hash('md5') }}"
   become: yes
   become_user: postgres
 
