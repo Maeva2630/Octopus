@@ -13,7 +13,12 @@ Environment=POSTGRES_PASSWORD={{ vault_db_password }}
 
 ExecStart=/usr/bin/java -Ddb.host={{ hostvars[groups['postgresql'][0]].ansible_host | default('10.0.2.2') }} -Ddb.port=5432 -Ddb.name=paul -jar target/worker-jar-with-dependencies.jar
 Restart=always
-User=root
+User=worker
+Group=worker
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=
+PrivateTmp=yes
 
 [Install]
 WantedBy=multi-user.target
