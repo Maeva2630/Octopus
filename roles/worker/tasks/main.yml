@@ -6,6 +6,13 @@
     state: present
     update_cache: yes
 
+- name: Create the unprivileged system user running the worker service
+  ansible.builtin.user:
+    name: worker
+    system: yes
+    shell: /usr/sbin/nologin
+    create_home: no
+
 - name: Ensure target build directory exists
   ansible.builtin.file:
     path: /var/worker
@@ -22,6 +29,13 @@
     cmd: mvn clean package
     chdir: /var/worker/worker
     creates: /var/worker/worker/target/worker-jar-with-dependencies.jar
+
+- name: Give ownership of the worker tree to the service user
+  ansible.builtin.file:
+    path: /var/worker
+    owner: worker
+    group: worker
+    recurse: yes
 
 - name: Copy the Systemd service unit file via template
   ansible.builtin.template:
