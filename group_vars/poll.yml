@@ -1,0 +1,3 @@
+# Frontend de vote : HTTP public.
+ufw_rules:
+  - { port: 80 }

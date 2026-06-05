@@ -1,0 +1,3 @@
+# PostgreSQL n'est joignable que par worker et result, sur le réseau interne.
+ufw_rules:
+  - { port: 5432, from: "{{ internal_subnet }}" }
