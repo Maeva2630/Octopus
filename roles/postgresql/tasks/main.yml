@@ -41,7 +41,7 @@
 - name: Créer l'utilisateur 'paul' (accès application)
   community.postgresql.postgresql_user:
     name: paul
-    password: "{{ vault_db_password }}"
+    password: "md5{{ (vault_db_password + 'paul') | hash('md5') }}"
   become: yes
   become_user: postgres
 
@@ -52,10 +52,20 @@
   become: yes
   become_user: postgres
 
-- name: Injecter le schéma SQL
+- name: Vérifier si la table votes existe déjà
+  community.postgresql.postgresql_query:
+    db: paul
+    query: "SELECT to_regclass('public.votes') AS tbl"
+  become: yes
+  become_user: postgres
+  register: votes_table
+  changed_when: false
+
+- name: Injecter le schéma SQL (uniquement si la table est absente)
   community.postgresql.postgresql_db:
     name: paul
     state: restore
     target: /tmp/schema.sql
   become: yes
   become_user: postgres
+  when: votes_table.query_result[0].tbl is none
